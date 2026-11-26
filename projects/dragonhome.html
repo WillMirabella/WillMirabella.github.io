@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="DragonHome: the launcher for my self-hosted homelab apps, and how it's built.">
+<title>DragonHome | Will Mirabella</title>
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/main.js" defer></script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main" data-solid="1">
+  <div class="container">
+    <a class="brand" href="../index.html">Will Mirabella</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <ul id="nav-links">
+      <li><a href="../index.html#about">About</a></li>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../index.html#papers">Papers</a></li>
+      <li><a href="../index.html#experience">Experience</a></li>
+      <li><a href="../index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="p-hero">
+  <div class="container">
+    <a class="back" href="../index.html#projects">&larr; All projects</a>
+    <h1>DragonHome</h1>
+    <p class="tagline">The front door to my homelab: one home-screen app that opens every service I run, and flags the ones that need attention.</p>
+    <ul class="tags"><li>Python (stdlib only)</li><li>Server-side rendering</li><li>Tailscale Serve</li><li>systemd</li><li>Installable web app</li></ul>
+    <div class="facts">
+      <div class="fact"><b>78</b><span>lines of Python</span></div>
+      <div class="fact"><b>0</b><span>third-party dependencies</span></div>
+      <div class="fact"><b>0</b><span>lines of JavaScript</span></div>
+      <div class="fact"><b>6</b><span>apps behind one URL</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="container p-layout">
+  <aside class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#server">The server</a></li>
+      <li><a href="#registry">App registry</a></li>
+      <li><a href="#rendering">Rendering</a></li>
+      <li><a href="#status">Status dots</a></li>
+      <li><a href="#routing">Routing</a></li>
+      <li><a href="#pwa">Home-screen app</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="#service">Running it</a></li>
+    </ol>
+  </aside>
+
+  <article class="article">
+
+    <section id="overview">
+      <div class="overview">
+        <div>
+          <h2>Overview</h2>
+          <p>My home server runs a set of small web apps I wrote myself: a fitness dashboard, a food log, smart-light controls, a guitar songbook, and a server-health monitor. Each is its own service. DragonHome ties them together: it's the page at the root URL, saved to my iPhone's home screen, with one button per app.</p>
+          <p>It does a bit more than list links. Apps can publish a one-word health status, and DragonHome shows an amber or red dot on that app's button when something is off. Opening the launcher tells me whether the server needs attention before I tap anything.</p>
+          <div class="callout"><p><b>Design goal:</b> as little code as possible that's still pleasant to use every day. The whole server is one Python file using only the standard library, and the page works without JavaScript.</p></div>
+        </div>
+        <div>
+          <div class="phone" role="img" aria-label="Mock-up of the DragonHome launcher: a list of app buttons, one showing an amber warning dot">
+            <div class="ttl">DragonHome</div>
+            <div class="list">
+              <div class="app"><span class="badge">D</span><div><div class="nm">DragonFit</div><div class="ds">Fitness dashboard</div></div><span class="ch">&rsaquo;</span></div>
+              <div class="app"><span class="badge">D</span><div><div class="nm">DragonHealth</div><div class="ds">Food log</div></div><span class="ch">&rsaquo;</span></div>
+              <div class="app"><span class="badge">D</span><span class="st"></span><div><div class="nm">DragonStatus</div><div class="ds">Server and service health</div></div><span class="ch">&rsaquo;</span></div>
+              <div class="app"><span class="badge">D</span><div><div class="nm">DragonApt</div><div class="ds">Apartment lights</div></div><span class="ch">&rsaquo;</span></div>
+              <div class="app"><span class="badge">D</span><div><div class="nm">DragonMusic</div><div class="ds">Guitar songbook</div></div><span class="ch">&rsaquo;</span></div>
+            </div>
+          </div>
+          <p class="phone-cap">Built from the app's real styles. The amber dot means DragonStatus reported a warning.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2><span class="num">01</span>Architecture</h2>
+      <p>Everything runs on one Ubuntu machine. Nothing is open to the public internet: devices reach the server over my private Tailscale network, and Tailscale Serve terminates HTTPS on port 443 and routes each URL path to an app listening on localhost.</p>
+      <figure class="figure">
+        <svg class="dg" viewBox="0 0 900 430" role="img" aria-labelledby="dg-t">
+          <title id="dg-t">A tailnet device connects over HTTPS to Tailscale Serve on the server, which routes each path to a localhost app. DragonHome polls two apps for status.</title>
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow a" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow s" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+
+          <!-- device -->
+          <rect class="box" x="10" y="170" width="140" height="84" rx="12"/>
+          <text x="80" y="204" text-anchor="middle">iPhone / laptop</text>
+          <text x="80" y="226" text-anchor="middle" class="sm">on my tailnet</text>
+          <path class="wire a" d="M150,212 L226,212" marker-end="url(#ara)"/>
+          <text x="188" y="200" text-anchor="middle" class="sm">HTTPS</text>
+          <text x="188" y="232" text-anchor="middle" class="sm">WireGuard</text>
+
+          <!-- server boundary -->
+          <rect class="zone" x="200" y="14" width="690" height="402" rx="16"/>
+          <text x="220" y="40" class="sm">Home server (Ubuntu) · every app binds 127.0.0.1</text>
+
+          <!-- serve -->
+          <rect class="box" x="230" y="160" width="170" height="104" rx="12"/>
+          <text x="315" y="194" text-anchor="middle">Tailscale Serve</text>
+          <text x="315" y="216" text-anchor="middle" class="sm">TLS on :443</text>
+          <text x="315" y="236" text-anchor="middle" class="sm">routes by URL path</text>
+          <text x="315" y="290" text-anchor="middle" class="sm">ufw: 443 allowed</text>
+          <text x="315" y="306" text-anchor="middle" class="sm">on tailscale0 only</text>
+
+          <!-- apps -->
+          <g class="mono" xml:space="preserve">
+            <rect class="hl" x="520" y="56" width="230" height="46" rx="10"/>
+            <text x="536" y="84">/        DragonHome   :8720</text>
+            <rect class="box" x="520" y="116" width="230" height="46" rx="10"/>
+            <text x="536" y="144">/fit/    DragonFit    :8710</text>
+            <rect class="box" x="520" y="176" width="230" height="46" rx="10"/>
+            <text x="536" y="204">/health/ DragonHealth :8730</text>
+            <rect class="box" x="520" y="236" width="230" height="46" rx="10"/>
+            <text x="536" y="264">/status/ DragonStatus :8740</text>
+            <rect class="box" x="520" y="296" width="230" height="46" rx="10"/>
+            <text x="536" y="324">/apt/    DragonApt    :8750</text>
+            <rect class="box" x="520" y="356" width="230" height="46" rx="10"/>
+            <text x="536" y="384">/music/  DragonMusic  :8760</text>
+          </g>
+          <path class="wire a" d="M400,212 C460,212 460,79 516,79" marker-end="url(#ara)"/>
+          <path class="wire" d="M400,212 C460,212 460,139 516,139" marker-end="url(#ar)"/>
+          <path class="wire" d="M400,212 C460,212 460,199 516,199" marker-end="url(#ar)"/>
+          <path class="wire" d="M400,212 C460,212 460,259 516,259" marker-end="url(#ar)"/>
+          <path class="wire" d="M400,212 C460,212 460,319 516,319" marker-end="url(#ar)"/>
+          <path class="wire" d="M400,212 C460,212 460,379 516,379" marker-end="url(#ar)"/>
+
+          <!-- status polling -->
+          <path class="wire s" d="M750,72 C820,72 820,252 754,252" marker-end="url(#ars)"/>
+          <path class="wire s" d="M750,86 C860,86 860,312 754,312" marker-end="url(#ars)"/>
+          <text x="866" y="170" class="sm" text-anchor="middle">status</text>
+          <text x="866" y="186" class="sm" text-anchor="middle">1 s max</text>
+        </svg>
+        <figcaption>Each app is a separate localhost service. DragonHome (highlighted) asks two of them for their status while it renders the page (amber dashed lines).</figcaption>
+      </figure>
+      <p>Because every app shares one HTTPS origin, opening an app from the launcher keeps it inside the same home-screen window instead of jumping out to Safari.</p>
+    </section>
+
+    <section id="server">
+      <h2><span class="num">02</span>The server</h2>
+      <p>A single file, <code>server.py</code>, built on Python's <code>http.server</code>. It answers exactly three kinds of request:</p>
+      <table>
+        <thead><tr><th>Path</th><th>Response</th></tr></thead>
+        <tbody>
+          <tr><td><code>/</code></td><td>The launcher page, rendered fresh on every request.</td></tr>
+          <tr><td>An allowlisted static file</td><td>The stylesheet, web-app manifest, or an icon.</td></tr>
+          <tr><td>Anything else</td><td><code>404</code>.</td></tr>
+        </tbody>
+      </table>
+      <p>It uses <code>ThreadingHTTPServer</code>, so one slow request can't block the others, and it binds only to <code>127.0.0.1</code>. The machine's network interfaces never see it directly; only Tailscale Serve, running on the same machine, can reach it.</p>
+      <h3>Why no framework?</h3>
+      <p>The app has one dynamic page. A framework would add more code than the app itself, plus a dependency to keep patched. With the standard library, an OS update is the only maintenance it needs.</p>
+    </section>
+
+    <section id="registry">
+      <h2><span class="num">03</span>App registry: <code>apps.json</code></h2>
+      <p>The buttons come from one JSON file, listed in display order. Adding an app to the launcher means adding one entry:</p>
+<pre><code>{
+  "name": "DragonStatus",
+  "description": "Server and service health",
+  "url": "/status/",
+  "status_url": "http://127.0.0.1:8740/status/api/summary"
+}</code></pre>
+      <ul>
+        <li><b><code>name</code></b> and <b><code>description</code></b> are the button's two lines of text. The badge is the name's first letter.</li>
+        <li><b><code>url</code></b> is a relative path, so it works under whatever hostname the page is served from.</li>
+        <li><b><code>status_url</code></b> is optional. If present, DragonHome checks it on each render (see <a href="#status">Status dots</a>).</li>
+      </ul>
+      <p>The file is read on every request, so edits show up on the next page load with no restart. If the JSON is broken, the page shows a plain error message instead of crashing, and the details go to the service log.</p>
+    </section>
+
+    <section id="rendering">
+      <h2><span class="num">04</span>Rendering</h2>
+      <p>The page template is ordinary HTML with a single <code>{{apps}}</code> placeholder. The server builds one <code>&lt;a&gt;</code> per app and substitutes them in. There is no template engine and no client-side code.</p>
+<pre><code>def index_page():
+    apps = json.loads(APPS_FILE.read_text())
+    buttons = "\n".join(app_button(a) for a in apps) \
+        or '&lt;p class="empty"&gt;No apps in apps.json.&lt;/p&gt;'
+    return (STATIC_DIR / "index.html").read_text() \
+        .replace("{{apps}}", buttons).encode()</code></pre>
+      <p>Every value from <code>apps.json</code> passes through <code>html.escape</code> before it reaches the page, so a stray <code>&lt;</code> or quote in a description can't break the markup.</p>
+      <h3>Styling</h3>
+      <p>The look is a dark navy theme with a blue accent, defined as CSS variables at the top of the stylesheet. The other Dragon apps reuse the same variables, so the whole set looks like one product. The buttons are large touch targets (at least 76&nbsp;px tall) with hover, focus, and pressed states, and padding respects the iPhone's safe-area insets so nothing sits under the notch.</p>
+    </section>
+
+    <section id="status">
+      <h2><span class="num">05</span>Status dots</h2>
+      <p>Any app can opt in to status reporting by exposing a localhost endpoint that returns JSON like <code>{"status": "ok"}</code>, <code>"warn"</code>, or <code>"bad"</code>. While it renders the page, DragonHome fetches each <code>status_url</code> and shows:</p>
+      <table>
+        <thead><tr><th>Response</th><th>Shown</th></tr></thead>
+        <tbody>
+          <tr><td><code>"warn"</code></td><td>Amber dot on the badge</td></tr>
+          <tr><td><code>"bad"</code></td><td>Red dot on the badge</td></tr>
+          <tr><td><code>"ok"</code>, an error, or no reply within 1 second</td><td>No dot</td></tr>
+        </tbody>
+      </table>
+<pre><code>def app_status(url):
+    try:
+        with urllib.request.urlopen(url, timeout=STATUS_TIMEOUT) as r:
+            status = json.loads(r.read(100_000)).get("status")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return status if status in ("warn", "bad") else None</code></pre>
+      <p>DragonStatus uses this to flag disk space, RAM and temperature, crashed services, errors in the logs, pending reboots, and Claude usage limits. DragonApt uses it to flag smart lights that have gone offline.</p>
+      <h3>Trade-offs</h3>
+      <ul>
+        <li><b>Server-side, not client-side.</b> Checking in the browser would need JavaScript and cross-origin requests to localhost. Checking on the server keeps the page script-free and the status endpoints private.</li>
+        <li><b>Fail quiet.</b> A down or slow app means <i>no</i> dot rather than an error page, so the launcher keeps working when other things break. (DragonStatus separately reports services that are down.)</li>
+        <li><b>Bounded cost.</b> Each check has a 1-second timeout, and the response read is capped at 100&nbsp;KB, so a misbehaving app can slow the page by at most a second and can't flood it.</li>
+      </ul>
+    </section>
+
+    <section id="routing">
+      <h2><span class="num">06</span>Routing with Tailscale Serve</h2>
+      <p>Instead of giving each app its own port or subdomain, every app lives under a path on the same HTTPS origin. Adding an app takes one command:</p>
+<pre><code>tailscale serve --bg --set-path /music http://127.0.0.1:8760/music</code></pre>
+      <p>Repeating the path in the target URL makes Serve pass the <code>/music</code> prefix through to the app instead of stripping it. That gives every app a set of rules to follow:</p>
+      <ul>
+        <li>Handle all routes under its own prefix, and redirect <code>/music</code> to <code>/music/</code>.</li>
+        <li>Use only relative URLs, so links resolve under the prefix.</li>
+        <li>Set the web-app manifest's <code>start_url</code> and <code>scope</code> to <code>./</code>.</li>
+        <li>Prefix its <code>localStorage</code> keys, since every app shares one origin.</li>
+      </ul>
+      <p>In return: one TLS certificate, one firewall rule, and one home-screen app.</p>
+    </section>
+
+    <section id="pwa">
+      <h2><span class="num">07</span>Home-screen app</h2>
+      <p>DragonHome is installed from Safari's <i>Add to Home Screen</i> and then behaves like a native app. That takes a web-app manifest, iOS meta tags, and a set of icons:</p>
+      <ul>
+        <li><b>Manifest</b> with <code>"display": "standalone"</code>, so it opens without browser chrome, and theme colors matching the page background.</li>
+        <li><b>iOS meta tags</b> for a translucent status bar and the home-screen title. <code>viewport-fit=cover</code> plus safe-area padding lets the page fill the screen edge to edge.</li>
+        <li><b>Icons</b>: an SVG favicon and 192, 512, and Apple-touch PNGs, including a maskable icon for Android.</li>
+      </ul>
+      <h3>Icons generated in code</h3>
+      <p>The icons come from a small script, <code>tools/make_icons.py</code>, rather than an image editor. It draws the house outline by computing each pixel's distance to the line segments (with anti-aliased edges), then writes the PNG by hand with <code>zlib</code> and <code>struct</code>. Like the server, it needs no packages, and changing the icon means editing a few coordinates.</p>
+    </section>
+
+    <section id="security">
+      <h2><span class="num">08</span>Security</h2>
+      <p>The launcher sits in front of apps holding personal health and fitness data, so it's locked down in layers:</p>
+      <table>
+        <thead><tr><th>Layer</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Network</td><td>Reachable only from devices on my tailnet. No router ports forwarded, nothing public.</td></tr>
+          <tr><td>Firewall</td><td>ufw allows 443 only on the <code>tailscale0</code> interface.</td></tr>
+          <tr><td>Bind address</td><td>The app listens on <code>127.0.0.1</code>; only Tailscale Serve on the same machine talks to it.</td></tr>
+          <tr><td>Static allowlist</td><td>Files are served only from an explicit path-to-file map, so path traversal can't reach anything else.</td></tr>
+          <tr><td>Output escaping</td><td>Every value from the config file is HTML-escaped.</td></tr>
+          <tr><td>Headers</td><td><code>Content-Security-Policy: default-src 'self'; frame-ancestors 'none'</code> blocks inline scripts, third-party resources, and framing. <code>X-Content-Type-Options: nosniff</code> stops MIME sniffing.</td></tr>
+        </tbody>
+      </table>
+      <p>The strict CSP also shaped the design: with no external resources allowed, app badges are letters rather than remote icons, and fonts are the system's own.</p>
+    </section>
+
+    <section id="service">
+      <h2><span class="num">09</span>Running it</h2>
+      <p>Each app runs as a <b>systemd user service</b>, not as root. Lingering is enabled for my user, so the services start at boot without anyone logging in.</p>
+<pre><code>[Unit]
+Description=DragonHome web app (localhost:8720)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/projects/dragonhome
+ExecStart=/usr/bin/python3 server.py
+Restart=on-failure
+
+[Install]
+WantedBy=default.target</code></pre>
+      <p>The unit file lives in the repository and is symlinked into <code>~/.config/systemd/user/</code>, so its configuration is version-controlled alongside the code. Logs go to the journal:</p>
+<pre><code>systemctl --user restart dragonhome-web
+journalctl --user -u dragonhome-web -n 50</code></pre>
+      <h3>Documentation</h3>
+      <p>Every project has a short runbook covering how to run it, how it's configured, what it depends on, and how to fix it when it breaks. The runbook is updated in the same commit as the code it describes.</p>
+    </section>
+
+    <div class="jump">
+      <div class="btns">
+        <a class="btn" href="../index.html#projects">&larr; Back to projects</a>
+      </div>
+    </div>
+  </article>
+</div>
+
+<footer>
+  <div class="container">&copy; 2026 Will Mirabella</div>
+</footer>
+
+</body>
+</html>

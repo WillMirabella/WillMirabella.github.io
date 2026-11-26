@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Will Mirabella: projects, papers, and experience.">
+<title>Will Mirabella | Portfolio</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/main.js" defer></script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="container">
+    <a class="brand" href="#top">Will Mirabella</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <ul id="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#papers">Papers</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div>
+    <!-- Swap for a photo: <img class="avatar" src="img/me.jpg" alt="Will Mirabella"> -->
+    <div class="avatar" aria-hidden="true">WM</div>
+    <h1>Will Mirabella</h1>
+    <p class="tagline">I design, build, and run my own software, from the server up. <span class="todo">[edit tagline]</span></p>
+    <div class="btns">
+      <a class="btn primary" href="#projects">See my projects</a>
+      <a class="btn" href="#about">About me</a>
+    </div>
+  </div>
+  <a class="scroll-hint" href="#about" aria-label="Scroll to About">&#8595;</a>
+</header>
+
+<section id="about">
+  <div class="container">
+    <div class="heading reveal">
+      <p class="eyebrow">About</p>
+      <h2>Hi, I'm Will.</h2>
+    </div>
+    <div class="about reveal">
+      <div>
+        <div class="avatar" aria-hidden="true">WM</div>
+        <div class="links">
+          <a href="https://github.com/WillMirabella">GitHub</a>
+          <a href="#" class="todo">LinkedIn</a>
+          <a href="#" class="todo">Résumé</a>
+        </div>
+      </div>
+      <div>
+        <p class="lead"><span class="todo">[One or two sentences: who you are and what you do.]</span></p>
+        <p>Right now I'm building a homelab: a home server running a family of small, self-written web apps for fitness, food logging, smart lights, music practice, and server health. Each one is written from scratch in plain Python, runs as its own service, and is reachable only over my private Tailscale network.</p>
+        <p><span class="todo">[What you're interested in / looking for.]</span></p>
+        <div class="edu">
+          <h4>Education</h4>
+          <p><span class="todo">[School — degree, year]</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="jump reveal">
+      <p>Jump to</p>
+      <div class="btns">
+        <a class="btn" href="#skills">Skills</a>
+        <a class="btn" href="#projects">Projects</a>
+        <a class="btn" href="#papers">Papers</a>
+        <a class="btn" href="#experience">Experience</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills" class="accent">
+  <div class="container">
+    <div class="heading reveal">
+      <p class="eyebrow">What I work with</p>
+      <h2>Skills</h2>
+      <p>Each one links to the work where I've used it.</p>
+    </div>
+    <div class="skills">
+      <div class="skill reveal">
+        <div class="icon">py</div>
+        <h3>Python</h3>
+        <p>Web servers, data ingest, and tooling written against the standard library only, with no frameworks or pip packages. See <a href="projects/dragonhome.html">DragonHome</a>.</p>
+      </div>
+      <div class="skill reveal">
+        <div class="icon">$_</div>
+        <h3>Linux &amp; systemd</h3>
+        <p>Running an Ubuntu server: user-level systemd services, automatic restarts, journald logs, unattended updates. See <a href="projects/dragonhome.html#service">DragonHome</a>.</p>
+      </div>
+      <div class="skill reveal">
+        <div class="icon">&#8644;</div>
+        <h3>Networking &amp; security</h3>
+        <p>Private access over Tailscale, path-based routing with Tailscale Serve, ufw firewall rules, strict Content-Security-Policy. See <a href="projects/dragonhome.html#routing">DragonHome</a>.</p>
+      </div>
+      <div class="skill reveal">
+        <div class="icon">&lt;/&gt;</div>
+        <h3>HTML &amp; CSS</h3>
+        <p>Mobile-first pages that install to an iPhone home screen as web apps, with server-side rendering and no JavaScript required. See <a href="projects/dragonhome.html#pwa">DragonHome</a>.</p>
+      </div>
+      <div class="skill reveal">
+        <div class="icon">git</div>
+        <h3>Git &amp; GitHub</h3>
+        <p>One repository per project, with docs updated in the same commit as the code.</p>
+      </div>
+      <div class="skill reveal">
+        <div class="icon">AI</div>
+        <h3>Working with AI</h3>
+        <p>Building alongside Claude Code, and calling Claude from my apps through its CLI (a food description or photo becomes calorie and protein estimates). <span class="todo">[edit]</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="container">
+    <div class="heading reveal">
+      <p class="eyebrow">Portfolio</p>
+      <h2>Projects</h2>
+      <p>Things I've built. Pick one for a full breakdown of how it works.</p>
+    </div>
+    <div class="projects">
+      <a class="project reveal" href="projects/dragonhome.html">
+        <div class="thumb">
+          <img src="img/dragonhome.svg" alt="DragonHome launcher showing a list of app buttons">
+          <span class="more">Read the breakdown &rarr;</span>
+        </div>
+        <div class="body">
+          <h3>DragonHome</h3>
+          <p>The front door to my homelab: a home-screen app that launches every other app, with live status dots.</p>
+          <ul class="tags"><li>Python</li><li>Tailscale</li><li>systemd</li><li>PWA</li></ul>
+        </div>
+      </a>
+      <div class="project placeholder reveal">
+        <p>More write-ups coming: DragonFit, DragonHealth, DragonStatus, DragonApt, DragonMusic.</p>
+      </div>
+    </div>
+    <div class="jump reveal">
+      <p>To see more of my code&hellip;</p>
+      <div class="btns"><a class="btn" href="https://github.com/WillMirabella">Visit my GitHub</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="papers" class="alt">
+  <div class="container">
+    <div class="heading reveal">
+      <p class="eyebrow">Writing</p>
+      <h2>Papers</h2>
+    </div>
+    <div class="papers">
+      <!-- Copy this block per paper. Put PDFs in docs/ and link them here. -->
+      <article class="paper reveal">
+        <h3><span class="todo">[Paper title]</span></h3>
+        <p class="meta"><span class="todo">[Authors] · [Venue], [Year]</span></p>
+        <div class="actions"><a href="#">PDF</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="container">
+    <div class="heading reveal">
+      <p class="eyebrow">Timeline</p>
+      <h2>Experience</h2>
+      <p>Where I've worked and what I did there, most recent first.</p>
+    </div>
+    <ol class="timeline">
+      <li class="now reveal">
+        <span class="dot"></span>
+        <div class="entry">
+          <span class="when">2026 – present</span>
+          <h3>Homelab</h3>
+          <p class="org">Personal project</p>
+          <p>Designed and run a home server hosting six self-written web apps, each a stdlib-only Python service behind private Tailscale access.</p>
+        </div>
+      </li>
+      <!-- Copy this block per role. -->
+      <li class="reveal">
+        <span class="dot"></span>
+        <div class="entry">
+          <span class="when todo">[Start – End]</span>
+          <h3 class="todo">[Role]</h3>
+          <p class="org todo">[Company, City]</p>
+          <p class="todo">[What you built, owned, or improved: one or two sentences.]</p>
+        </div>
+      </li>
+      <li class="reveal">
+        <span class="dot"></span>
+        <div class="entry">
+          <span class="when todo">[Start – End]</span>
+          <h3 class="todo">[Role]</h3>
+          <p class="org todo">[Company, City]</p>
+          <p class="todo">[What you built, owned, or improved.]</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="contact" class="alt contact">
+  <div class="container reveal">
+    <div class="heading">
+      <p class="eyebrow">Contact</p>
+      <h2>Let's talk</h2>
+      <p>The best way to reach me:</p>
+    </div>
+    <div class="btns">
+      <a class="btn primary todo" href="#">[Email]</a>
+      <a class="btn" href="https://github.com/WillMirabella">GitHub</a>
+      <a class="btn todo" href="#">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">&copy; 2026 Will Mirabella</div>
+</footer>
+
+</body>
+</html>
