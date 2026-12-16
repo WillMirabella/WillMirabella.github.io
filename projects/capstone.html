@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Can defect detection for Yards Brewing Company: the mounting system, rejector, and operator HUB I built for my Penn State Abington capstone.">
+<title>Can Defect Detection | Will Mirabella</title>
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/main.js" defer></script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main" data-solid="1">
+  <div class="container">
+    <a class="brand" href="../index.html">Will Mirabella</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <ul id="nav-links">
+      <li><a href="../index.html#about">About</a></li>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../index.html#papers">Papers</a></li>
+      <li><a href="../index.html#experience">Experience</a></li>
+      <li><a href="../index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="p-hero">
+  <div class="container">
+    <a class="back" href="../index.html#projects">&larr; All projects</a>
+    <h1>Can Defect Detection</h1>
+    <p class="tagline">Three vision systems inspect empty cans on one conveyor for Yards Brewing Company. I built what connects them: the mounts, the rejector that removes bad cans, and the HUB that operators use.</p>
+    <ul class="tags"><li>Python</li><li>Raspberry Pi</li><li>UDP networking</li><li>GPIO &amp; sensors</li><li>FastAPI</li><li>SQLite</li><li>Keyence VS Creator</li><li>Mechanical design</li></ul>
+    <div class="btns"><a class="btn primary" href="#hub">Watch the demo</a><a class="btn" href="https://github.com/WillMirabella/CapstoneProject">View the code</a></div>
+    <div class="facts">
+      <div class="fact"><b>3</b><span>vision systems on one line</span></div>
+      <div class="fact"><b>2</b><span>bolts to remove a whole system</span></div>
+      <div class="fact"><b>1&ndash;2</b><span>bytes per reject request</span></div>
+      <div class="fact"><b>256</b><span>can numbers in a single byte</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="container p-layout">
+  <aside class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#role">My role</a></li>
+      <li><a href="#mount">Mounting system</a></li>
+      <li><a href="#rejector">Rejector</a></li>
+      <li><a href="#counting">Tracking cans</a></li>
+      <li><a href="#packets">Reject packets</a></li>
+      <li><a href="#modular">Adding a system</a></li>
+      <li><a href="#hub">The HUB</a></li>
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#reliability">Failure handling</a></li>
+    </ol>
+  </aside>
+
+  <article class="article">
+
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>A dented can or bent rim can damage equipment and waste product once it reaches the filler. For our Fall 2026 capstone at Penn State Abington, student teams built three separate inspection systems for Yards Brewing Company, based on Keyence, Teledyne, and ELP cameras. All three run on the same test conveyor.</p>
+      <p>When any one of them finds a bad can, a shared rejector has to blow that exact can off the line, and the brewery needs a record of what happened.</p>
+      <figure class="shot"><img src="../img/capstone/line.jpg" width="1800" height="1288" alt="Test conveyor lined with cans, with camera systems mounted on vertical rails along its side"><figcaption>The test line at Penn State Abington. Each camera system stands on its own vertical rail.</figcaption></figure>
+    </section>
+
+    <section id="role">
+      <h2><span class="num">01</span>My role</h2>
+      <p>I started on the Keyence team, then took on the parts every team depended on.</p>
+      <ul>
+        <li><b>Keyence inspection:</b> learned VS Creator, the software that configures the smart camera, and the tools behind its AI inspection.</li>
+        <li><b>Mounting system:</b> led how all three camera systems attach to the conveyor.</li>
+        <li><b>Rejector:</b> built the Raspberry Pi system that tracks every can and removes the bad ones.</li>
+        <li><b>HUB:</b> built the operator screen, run tracking, and defect dashboard.</li>
+      </ul>
+      <p>The Teledyne and ELP vision systems were built by their own teams, and the Keyence inspection was a team effort.</p>
+    </section>
+
+    <section id="mount">
+      <h2><span class="num">02</span>Mounting system</h2>
+      <p>Each inspection system is built on a single length of T-slot extrusion that carries all of its parts. The extrusion fastens to a flange on the conveyor with two bolts. Remove those two bolts and the entire system comes off in one piece, ready to be locked away.</p>
+      <div class="shots fit">
+        <figure class="shot"><div class="marked"><img src="../img/capstone/tower.jpg" width="1100" height="1467" loading="lazy" alt="Keyence system on its vertical T-slot extrusion beside the conveyor"><i style="left:39.4%;top:27.8%;width:21.7%;height:58.4%"></i></div><figcaption>One extrusion carries the whole system.</figcaption></figure>
+        <figure class="shot"><div class="marked"><img src="../img/capstone/mount.jpg" width="1100" height="1467" loading="lazy" alt="Close-up of the bracket joining the extrusion to the conveyor"><i style="left:52.7%;top:35.9%;width:11.3%;height:8.9%"></i><i style="left:50.7%;top:63.1%;width:11.3%;height:8.9%"></i></div><figcaption>The two bolts that release it.</figcaption></figure>
+      </div>
+      <ul>
+        <li><b>Normalized:</b> all three teams attach to the conveyor the same way.</li>
+        <li><b>Repeatable:</b> a system that is removed and reattached returns to the same position every time.</li>
+        <li><b>Standardized:</b> parts are interchangeable between teams, so a broken one is easy to remake.</li>
+      </ul>
+    </section>
+
+    <section id="rejector">
+      <h2><span class="num">03</span>Rejector</h2>
+      <p>The rejector is a Raspberry Pi at the center of the line. Cameras reach it through an Ethernet switch. It reads an entry sensor and an exit sensor, and drives a relay that opens a compressed-air valve.</p>
+      <figure class="figure"><div class="scroll-x"><svg class="dg" viewBox="0 0 900 400" role="img" aria-labelledby="dg-t"><title id="dg-t">Cans pass the entry sensor, three camera systems, and the exit sensor. Cameras send reject packets through an Ethernet switch to the Rejector Pi, which drives a relay and air valve and streams events to the HUB.</title><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow " d="M0,0 L10,5 L0,10 z"/></marker><marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow a" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow s" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="zone" x="10" y="36" width="880" height="106" rx="16"/><text x="26" y="26" class="sm">Conveyor belt: cans travel left to right</text>
+<rect class="box" x="26" y="56" width="150" height="66" rx="12"/><text x="101.0" y="86.0" text-anchor="middle">Entry sensor</text><text x="101.0" y="105.0" text-anchor="middle" class="sm">numbers each can</text>
+<rect class="box" x="202" y="56" width="150" height="66" rx="12"/><text x="277.0" y="86.0" text-anchor="middle">Teledyne</text><text x="277.0" y="105.0" text-anchor="middle" class="sm">camera system</text>
+<rect class="box" x="376" y="56" width="150" height="66" rx="12"/><text x="451.0" y="86.0" text-anchor="middle">Keyence</text><text x="451.0" y="105.0" text-anchor="middle" class="sm">camera system</text>
+<rect class="box" x="550" y="56" width="150" height="66" rx="12"/><text x="625.0" y="86.0" text-anchor="middle">ELP</text><text x="625.0" y="105.0" text-anchor="middle" class="sm">camera system</text>
+<rect class="box" x="724" y="56" width="150" height="66" rx="12"/><text x="799.0" y="86.0" text-anchor="middle">Exit sensor</text><text x="799.0" y="105.0" text-anchor="middle" class="sm">can at the rejector</text>
+<path class="wire " d="M176,89 L200,89" marker-end="url(#ar)"/>
+<path class="wire " d="M352,89 L376,89" marker-end="url(#ar)"/>
+<path class="wire " d="M526,89 L550,89" marker-end="url(#ar)"/>
+<path class="wire " d="M700,89 L724,89" marker-end="url(#ar)"/>
+<rect class="box" x="376" y="190" width="150" height="60" rx="12"/><text x="451.0" y="225.0" text-anchor="middle">Ethernet switch</text>
+<path class="wire a" d="M277,122 L277,206 L374,206" marker-end="url(#ara)"/>
+<path class="wire a" d="M451,122 L451,188" marker-end="url(#ara)"/>
+<path class="wire a" d="M625,122 L625,206 L528,206" marker-end="url(#ara)"/>
+<text x="288" y="168" class="sm">reject packets (UDP)</text>
+<rect class="hl" x="376" y="310" width="150" height="66" rx="12"/><text x="451.0" y="340.0" text-anchor="middle">Rejector Pi</text><text x="451.0" y="359.0" text-anchor="middle" class="sm">decides and fires</text>
+<path class="wire a" d="M451,250 L451,308" marker-end="url(#ara)"/>
+<path class="wire s" d="M101,122 L101,343 L374,343" marker-end="url(#ars)"/>
+<text x="114" y="334" class="sm">USB</text>
+<path class="wire s" d="M799,122 L799,284 L500,284 L500,308" marker-end="url(#ars)"/>
+<text x="690" y="276" class="sm">GPIO</text>
+<rect class="box" x="600" y="310" width="120" height="66" rx="12"/><text x="660.0" y="348.0" text-anchor="middle">Relay</text>
+<rect class="box" x="770" y="310" width="120" height="66" rx="12"/><text x="830.0" y="340.0" text-anchor="middle">Air valve</text><text x="830.0" y="359.0" text-anchor="middle" class="sm">rejects the can</text>
+<path class="wire s" d="M526,343 L598,343" marker-end="url(#ars)"/>
+<path class="wire s" d="M720,343 L768,343" marker-end="url(#ars)"/>
+<rect class="box" x="140" y="192" width="120" height="60" rx="12"/><text x="200.0" y="219.0" text-anchor="middle">HUB</text><text x="200.0" y="238.0" text-anchor="middle" class="sm">laptop</text>
+<path class="wire " d="M376,234 L262,234" marker-end="url(#ar)"/>
+<text x="318" y="252" text-anchor="middle" class="sm">events</text>
+</svg></div><figcaption>Blue: reject requests. Amber: sensors and reject output. Gray: can flow and events to the HUB.</figcaption></figure>
+      <div class="shots fit">
+        <figure class="shot"><img src="../img/capstone/box.jpg" width="1100" height="1591" loading="lazy" alt="Open enclosure holding a relay module, a Raspberry Pi, and an Ethernet switch"><figcaption>Inside the rejector box: relay at the top, Raspberry Pi behind it, Ethernet switch below.</figcaption></figure>
+        <figure class="shot"><img src="../img/capstone/valve.jpg" width="900" height="816" loading="lazy" alt="Air valve with a pressure gauge and blue adjustment knob"><figcaption>The air valve the relay opens to push a can off the line.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="counting">
+      <h2><span class="num">04</span>Tracking cans</h2>
+      <p>The Pi always knows which cans are on the belt. The entry sensor gives each can the next number, and because cans stay in order, the exit sensor always sees the oldest one still on the belt. If any camera flagged that can, the relay fires.</p>
+      <p>The Pi keeps an <b>absolute can number</b> (ACN) that never wraps. Cameras send a <b>relative can number</b> (RACN), which is the ACN modulo 256, so it always fits in one byte.</p>
+      <div class="scroll-x"><table>
+        <tr><th>ACN, on the Pi</th><td>254</td><td>255</td><td>256</td><td>257</td><td>258</td></tr>
+        <tr><th>RACN, from a camera</th><td>254</td><td>255</td><td>0</td><td>1</td><td>2</td></tr>
+      </table></div>
+      <p>With fewer than 256 cans on the belt, each RACN matches exactly one of them:</p>
+<pre><code>def racn_to_acn(self, racn):
+    """ACN of the on-belt can whose RACN is racn, or None if there is none."""
+    acn = self.exit_acn + (racn - self.exit_acn) % ACN_MODULO
+    if self.exit_acn &lt; acn &lt;= self.entry_acn:
+        return acn
+    return None</code></pre>
+      <div class="callout"><p><b>Late requests are safe.</b> If a packet arrives after its can has left, the Pi finds no match and drops it, so a good can that later reuses the number isn't rejected by mistake.</p></div>
+    </section>
+
+    <section id="packets">
+      <h2><span class="num">05</span>Reject packets</h2>
+      <p>Only bad cans generate traffic. We kept each request as small as possible for speed, and the packet's length tells the Pi how to read it.</p>
+      <div class="scroll-x"><table>
+        <tr><th>System</th><th>Packet</th><th>Size</th></tr>
+        <tr><td>Keyence</td><td><span class="bytes"><span>RACN</span></span></td><td>1 byte</td></tr>
+        <tr><td>Teledyne</td><td><span class="bytes"><span class="id">1</span><span>RACN</span></span></td><td>2 bytes</td></tr>
+        <tr><td>ELP</td><td><span class="bytes"><span class="id">2</span><span>RACN</span></span></td><td>2 bytes</td></tr>
+      </table></div>
+      <p>In the two-byte form, the first byte identifies the system and the second identifies the can. Anything else is logged as invalid and rejects nothing.</p>
+    </section>
+
+    <section id="modular">
+      <h2><span class="num">06</span>Adding a system</h2>
+      <p>The rejector doesn't care how a can was judged, only that a valid request arrived. Our line has three inspection systems, but that number isn't fixed. A new one joins the switch, gets its own system number on the Pi, and sends the same two bytes.</p>
+      <p>That matters for Yards, whose production line already has sensors of its own, such as a high-low sensor. Those could request rejects through the same network instead of needing a separate rejector.</p>
+    </section>
+
+    <section id="hub">
+      <h2><span class="num">07</span>The HUB</h2>
+      <p>The HUB is the interface for brewery employees. An operator picks the shipment the cans came from and starts a production run. From then on, every can is recorded against that shipment.</p>
+      <p>The live screen shows cans counted, passed, and rejected. Each rejected can gets a row, with a red dot under every vision system that flagged it.</p>
+      <figure class="shot"><video controls muted playsinline preload="metadata" poster="../img/capstone/hub-poster.jpg" width="1280" height="692" aria-label="HUB live screen counting three cans, each flagged by the Keyence system and rejected"><source src="../img/capstone/hub-live.mp4" type="video/mp4"></video><figcaption>Live demo, no sound: three cans enter, Keyence flags all three, and each one is rejected.</figcaption></figure>
+      <p>A second mode, the validation run, checks the cameras themselves. The operator places known bad cans at set positions, and the HUB scores how many each camera caught.</p>
+      <p>It runs as one Python process: a UDP listener for the rejector's events, SQLite for storage, and FastAPI serving the pages. Open screens update live, and everything works without internet access.</p>
+    </section>
+
+    <section id="dashboard">
+      <h2><span class="num">08</span>Dashboard</h2>
+      <p>Because every can is tied to a shipment, the HUB can help show where defects come from. Each shipment records its supplier, carrier, and arrival date, and the dashboard compares reject rates by shipment and supplier.</p>
+      <figure class="shot"><a href="../img/capstone/dash-shipments.png"><img src="../img/capstone/dash-shipments.png" width="1920" height="1026" loading="lazy" alt="Bar chart of reject rate by shipment, with one shipment in red at 3.9 times the average"></a><figcaption>A shipment well above average turns red. Demo data: suppliers and results are fictional.</figcaption></figure>
+      <p>It also plots each camera's flag rate over time. One camera drifting away from the other two suggests that the camera needs attention, not the cans.</p>
+      <figure class="shot"><a href="../img/capstone/dash-trends.png"><img src="../img/capstone/dash-trends.png" width="1920" height="1390" loading="lazy" alt="Dashboard with summary figures, reject rate per day, and flag rate by camera"></a><figcaption>Daily reject rate and flag rate by camera. Demo data, with a simulated drift in one camera.</figcaption></figure>
+    </section>
+
+    <section id="reliability">
+      <h2><span class="num">09</span>Failure handling</h2>
+      <p>The main rule is that rejecting never waits on anything else. The Pi sends events to the HUB and moves on, so if the HUB is off, data is lost but bad cans still come off the line.</p>
+      <div class="scroll-x"><table>
+        <tr><th>Problem</th><th>What happens</th></tr>
+        <tr><td>Request arrives late</td><td>Dropped and counted, so the dashboard can show which camera is slow.</td></tr>
+        <tr><td>Malformed packet</td><td>Logged as invalid. Nothing is rejected.</td></tr>
+        <tr><td>Exit sensor fires on an empty belt</td><td>Logged as an unexpected exit. The can count stays correct.</td></tr>
+        <tr><td>Events lost on the network</td><td>Sequence numbers reveal the gap, and the run is marked.</td></tr>
+        <tr><td>Pi restarts mid-run</td><td>The HUB sees a new session and marks the run incomplete instead of mixing up cans.</td></tr>
+      </table></div>
+      <p>I also wrote a simulator of the full line, so the rejector logic and the HUB can be tested without any hardware.</p>
+    </section>
+
+  </article>
+</div>
+
+<footer>
+  <div class="container">&copy; 2026 Will Mirabella</div>
+</footer>
+
+</body>
+</html>

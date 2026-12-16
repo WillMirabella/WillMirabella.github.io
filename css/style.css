@@ -240,3 +240,20 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: upp
 .phone .app .ds { color: var(--muted); font-size: 12.5px; }
 .phone .app .ch { margin-left: auto; color: var(--muted); font-size: 22px; line-height: 1; }
 .phone-cap { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: 12px; }
+
+/* Project media: photos, annotated photos, video, packet bytes */
+.p-hero .btns { justify-content: flex-start; margin-top: 24px; }
+.shot { margin: 20px 0; }
+.shot img, .shot video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #080e1a; }
+.shot figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
+.shots .shot { margin: 0; }
+.shots.fit img { aspect-ratio: 3 / 4; object-fit: cover; }
+@media (max-width: 600px) { .shots { grid-template-columns: 1fr; } }
+.marked { position: relative; }
+.marked i { position: absolute; border: 3px solid var(--warn); border-radius: 8px; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45); }
+.bytes { display: inline-flex; gap: 4px; font: 600 13px var(--mono); }
+.bytes span { padding: 3px 9px; border-radius: 6px; background: var(--card); border: 1px solid var(--line); white-space: nowrap; }
+.bytes .id { background: var(--accent-soft); border-color: var(--accent); }
+.scroll-x { overflow-x: auto; }
+.scroll-x .dg { display: block; min-width: 680px; }
